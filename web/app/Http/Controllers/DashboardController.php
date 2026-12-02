@@ -24,8 +24,9 @@ use Inertia\Response;
  * cards and the charts for the month picked in the global Tahun/Bulan
  * filter. The PETUGAS sees only their own Outreach, the KEPALA everything
  * but Drafts, the ADMIN every status plus Special Unlock requests and
- * archive status. The PETUGAS and KEPALA also get a work queue; the ADMIN
- * has none. Every count goes through the same visibility as the list.
+ * archive status. The PETUGAS and KEPALA also get a work queue, which is
+ * not limited to the month; the ADMIN has none (D-077). Every count goes
+ * through the same visibility as the list.
  */
 class DashboardController extends Controller
 {
@@ -94,7 +95,7 @@ class DashboardController extends Controller
     /**
      * What needs this user's attention first, narrowed by the column filters.
      *
-     * @param  array{tanggal: string|null, source: int|null, type: int|null}  $filters
+     * @param  array{tanggal: string|null, periode: string|null, source: int|null, type: int|null}  $filters
      * @return list<array<string, mixed>>
      */
     private function focus(User $user, array $filters, ?OutreachStatus $status): array
@@ -129,7 +130,7 @@ class DashboardController extends Controller
 
     /**
      * The month picked with ?tahun=YYYY&bulan=M, each falling back to the
-     * current one when missing or malformed.
+     * current one when missing, malformed, or (for the year) in the future.
      */
     private function period(Request $request): CarbonImmutable
     {
@@ -138,7 +139,7 @@ class DashboardController extends Controller
         $month = $request->string('bulan')->toString();
 
         return CarbonImmutable::create(
-            preg_match('/^(20\d{2}|2100)$/', $year) === 1 ? (int) $year : $now->year,
+            preg_match('/^20\d{2}$/', $year) === 1 && (int) $year <= $now->year ? (int) $year : $now->year,
             preg_match('/^([1-9]|1[0-2])$/', $month) === 1 ? (int) $month : $now->month,
             1,
         )->startOfMonth();
@@ -149,7 +150,7 @@ class DashboardController extends Controller
      * oldest visible Outreach to the current year, the picked year always
      * included.
      *
-     * @return array{tahun: int, bulan: int, label: string, years: list<int>}
+     * @return array{tahun: int, bulan: int, years: list<int>}
      */
     private function periodOptions(User $user, CarbonImmutable $period): array
     {
@@ -160,8 +161,7 @@ class DashboardController extends Controller
         return [
             'tahun' => $period->year,
             'bulan' => $period->month,
-            'label' => $period->translatedFormat('F Y'),
-            'years' => range(max($period->year, $currentYear), $first),
+            'years' => range($currentYear, $first),
         ];
     }
 

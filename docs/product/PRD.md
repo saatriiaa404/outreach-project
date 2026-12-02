@@ -114,7 +114,7 @@ Detail field, label, dan aturan formulir mengikuti dokumen domain terkait. Hal y
 
 ### 4.9 Dashboard, Pencarian, dan Administrasi
 
-- Dashboard minimum: PETUGAS melihat Outreach miliknya per status; KEPALA melihat antrean `MENUNGGU_PENGESAHAN` dan Outreach `SELESAI`; ADMIN melihat semua Outreach per status, permintaan Special Unlock, dan status arsip (D-039).
+- Dashboard: PETUGAS melihat Outreach miliknya per status; KEPALA melihat jumlah semua status kecuali Draft dan antrean `MENUNGGU_PENGESAHAN`; ADMIN melihat semua Outreach per status, permintaan Special Unlock, dan status arsip. Kartu status dan grafik mengikuti filter Tahun/Bulan dan dibatasi visibilitas role (D-039, D-068, D-077).
 - KEPALA tidak melihat Draft; untuk `PERLU_PERBAIKAN` KEPALA hanya melihat status dan catatan Return pada riwayat (D-039).
 - Pencarian memakai nama, NIK, ID internal, Source, Type, status, dan rentang tanggal, selalu dibatasi scope role (D-039).
 - ADMIN mengelola master Source/Type; kode tidak dapat diubah karena menentukan komposisi PDF dan workflow (D-040).

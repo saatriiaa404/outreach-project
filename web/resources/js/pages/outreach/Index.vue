@@ -30,6 +30,7 @@ type Props = {
     status: OutreachRow['status'] | null;
     filters: {
         tanggal: string | null;
+        periode: string | null;
         source: number | null;
         type: number | null;
     };
@@ -74,6 +75,42 @@ defineOptions({
     },
 });
 
+const monthNames = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+];
+
+// The month a Dashboard status card carried here (D-077), shown as a chip
+// that clears it and keeps the other filters.
+const periode = computed(() => {
+    if (!props.filters.periode) {
+        return null;
+    }
+
+    const [year, month] = props.filters.periode.split('-');
+    const { periode: _, ...rest } = props.filters;
+    const query = Object.fromEntries(
+        Object.entries({ ...rest, status: props.status ?? '' }).filter(
+            ([, value]) => value !== null,
+        ),
+    );
+
+    return {
+        label: `${monthNames[Number(month) - 1]} ${year}`,
+        clear: index({ query }),
+    };
+});
+
 const statusLabels: Record<OutreachRow['status'], string> = {
     DRAFT: 'Draft',
     MENUNGGU_PENGESAHAN: 'Menunggu Pengesahan',
@@ -112,6 +149,18 @@ const statusLabels: Record<OutreachRow['status'], string> = {
                 >{{ item ? statusLabels[item] : 'Semua' }}</Link
             >
         </nav>
+
+        <div v-if="periode" class="flex flex-wrap gap-2" data-test="periode">
+            <Link
+                :href="periode.clear"
+                class="inline-flex items-center gap-1 rounded-full border bg-muted px-3 py-1 text-sm hover:bg-muted/50"
+                title="Hapus filter bulan"
+            >
+                Bulan: {{ periode.label }}
+                <span aria-hidden="true">×</span>
+                <span class="sr-only">Hapus filter bulan</span>
+            </Link>
+        </div>
 
         <div class="overflow-x-auto rounded-xl border">
             <table class="w-full text-sm">

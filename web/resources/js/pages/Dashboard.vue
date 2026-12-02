@@ -15,7 +15,7 @@ type Status = 'DRAFT' | 'MENUNGGU_PENGESAHAN' | 'PERLU_PERBAIKAN' | 'SELESAI';
 
 const props = defineProps<{
     role: 'PETUGAS' | 'KEPALA' | 'ADMIN';
-    period: { tahun: number; bulan: number; label: string; years: number[] };
+    period: { tahun: number; bulan: number; years: number[] };
     statuses: { status: Status; total: number }[];
     focus: {
         id: number;
@@ -28,6 +28,7 @@ const props = defineProps<{
     }[];
     filters: {
         tanggal: string | null;
+        periode: string | null;
         type: number | null;
         status: Status | null;
     };
@@ -94,6 +95,12 @@ const monthNames = [
     'November',
     'Desember',
 ];
+
+// The status cards open the list narrowed to the same month (D-077).
+const periode = computed(
+    () =>
+        `${props.period.tahun}-${String(props.period.bulan).padStart(2, '0')}`,
+);
 
 // One Tahun/Bulan filter for the whole page: the status cards and the charts
 // follow it. It rides in the URL next to the table's own column filters.
@@ -173,7 +180,7 @@ const pickPeriod = (param: 'tahun' | 'bulan', event: Event) => {
             <Link
                 v-for="item in statuses"
                 :key="item.status"
-                :href="index({ query: { status: item.status } })"
+                :href="index({ query: { status: item.status, periode } })"
                 class="rounded-xl border p-4 hover:bg-muted/50"
             >
                 <p class="text-sm text-muted-foreground">

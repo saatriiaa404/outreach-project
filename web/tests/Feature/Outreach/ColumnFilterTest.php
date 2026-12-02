@@ -40,12 +40,15 @@ class ColumnFilterTest extends TestCase
         $this->assertSame([$today->id, $lastWeek->id], $codes(['source' => $baznas->id]));
         $this->assertSame([$today->id], $codes(['source' => $baznas->id, 'type' => $rutilahu->id]));
         $this->assertSame([$lastYear->id], $codes(['status' => 'SELESAI']));
+        // A Dashboard status card carries its month (D-077).
+        $this->assertSame([$today->id, $lastWeek->id], $codes(['periode' => '2026-10']));
+        $this->assertSame([$lastYear->id], $codes(['periode' => '2025-12', 'status' => 'SELESAI']));
         // Unknown values are ignored rather than failing.
-        $this->assertCount(3, $ids(['tanggal' => 'kemarin', 'source' => 'abc']));
+        $this->assertCount(3, $ids(['tanggal' => 'kemarin', 'source' => 'abc', 'periode' => '2026-13']));
 
         $this->actingAs($admin)->get(route('outreaches.index', ['tanggal' => '7-hari']))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('filters', ['tanggal' => '7-hari', 'source' => null, 'type' => null])
+                ->where('filters', ['tanggal' => '7-hari', 'periode' => null, 'source' => null, 'type' => null])
                 ->has('dateRanges', 5));
     }
 
