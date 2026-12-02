@@ -151,10 +151,12 @@ Selaras dengan D-039:
 -   KEPALA tidak melihat Outreach berstatus `DRAFT`. Untuk
     `PERLU_PERBAIKAN`, KEPALA hanya melihat status dan catatan Return
     pada riwayat, tanpa isi yang sedang diedit Petugas.
--   Dashboard minimum: PETUGAS melihat Outreach miliknya per status;
-    KEPALA melihat antrean `MENUNGGU_PENGESAHAN` dan Outreach `SELESAI`;
-    ADMIN melihat semua Outreach per status, permintaan Special Unlock,
-    dan status arsip.
+-   Dashboard: PETUGAS melihat Outreach miliknya per status; KEPALA
+    melihat jumlah semua status kecuali `DRAFT` dan antrean
+    `MENUNGGU_PENGESAHAN`; ADMIN melihat semua Outreach per status,
+    permintaan Special Unlock, dan status arsip, tanpa antrean. Kartu
+    status dan grafik mengikuti filter Tahun/Bulan dan hanya menghitung
+    Outreach dalam visibilitas role (D-039, D-077).
 -   Pencarian memakai nama, NIK, ID internal, Source, Type, status, dan
     rentang tanggal. Hasil pencarian selalu dibatasi scope dan
     visibilitas role yang sama dengan dashboard dan URL langsung.

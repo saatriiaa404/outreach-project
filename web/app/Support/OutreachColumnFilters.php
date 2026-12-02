@@ -9,7 +9,8 @@ use Illuminate\Http\Request;
 /**
  * Quick filters picked from a table's column header (D-072), like the filter
  * chips of a file manager: a date range relative to today, a Source and a
- * Jenis. They narrow what the user may already see; visibility (D-039) is
+ * Jenis, plus the calendar month (periode=YYYY-MM) a Dashboard status card
+ * carries to the list (D-077). They narrow what the user may already see; visibility (D-039) is
  * applied before them. Status stays with each page's own status filter.
  */
 class OutreachColumnFilters
@@ -30,15 +31,18 @@ class OutreachColumnFilters
     /**
      * The valid filters in the request; anything unknown is ignored.
      *
-     * @return array{tanggal: string|null, source: int|null, type: int|null}
+     * @return array{tanggal: string|null, periode: string|null, source: int|null, type: int|null}
      */
     public static function from(Request $request): array
     {
         $range = $request->string('tanggal')->toString();
         $id = fn (string $key) => ctype_digit($request->string($key)->toString()) ? (int) $request->string($key)->toString() : null;
 
+        $periode = $request->string('periode')->toString();
+
         return [
             'tanggal' => isset(self::DATE_RANGES[$range]) ? $range : null,
+            'periode' => preg_match('/^20\d{2}-(0[1-9]|1[0-2])$/', $periode) === 1 ? $periode : null,
             'source' => $id('source'),
             'type' => $id('type'),
         ];
@@ -48,7 +52,7 @@ class OutreachColumnFilters
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder<TModel>  $query
-     * @param  array{tanggal: string|null, source: int|null, type: int|null}  $filters
+     * @param  array{tanggal: string|null, periode: string|null, source: int|null, type: int|null}  $filters
      * @return Builder<TModel>
      */
     public static function apply(Builder $query, array $filters): Builder
@@ -57,6 +61,10 @@ class OutreachColumnFilters
             ->when($filters['tanggal'], function (Builder $query, string $range) {
                 [$from, $to] = self::range($range);
                 $query->whereBetween('outreach_date', [$from, $to]);
+            })
+            ->when($filters['periode'], function (Builder $query, string $periode) {
+                $month = CarbonImmutable::parse($periode.'-01');
+                $query->whereBetween('outreach_date', [$month->startOfMonth()->toDateString(), $month->endOfMonth()->toDateString()]);
             })
             ->when($filters['source'], fn (Builder $query, int $id) => $query->where('source_id', $id))
             ->when($filters['type'], fn (Builder $query, int $id) => $query->where('type_id', $id));

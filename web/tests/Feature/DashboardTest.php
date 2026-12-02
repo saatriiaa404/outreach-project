@@ -39,40 +39,52 @@ class DashboardTest extends TestCase
 
     public function test_petugas_sees_only_their_own_outreach_with_revisions_first()
     {
+        $this->travelTo('2026-10-30 03:00:00');
         $petugas = User::factory()->create();
-        Outreach::factory()->for($petugas, 'petugas')->create(['nama' => 'Draft Saya']);
-        Outreach::factory()->for($petugas, 'petugas')->status(OutreachStatus::PerluPerbaikan)->create(['nama' => 'Revisi Saya']);
-        Outreach::factory()->count(3)->create();
+        Outreach::factory()->for($petugas, 'petugas')->create(['nama' => 'Draft Saya', 'outreach_date' => '2026-10-02']);
+        Outreach::factory()->for($petugas, 'petugas')->status(OutreachStatus::PerluPerbaikan)->create(['nama' => 'Revisi Saya', 'outreach_date' => '2026-10-20']);
+        // An older Draft is outside the month's counts but still in the work queue (D-077).
+        Outreach::factory()->for($petugas, 'petugas')->create(['nama' => 'Draft Lama', 'outreach_date' => '2026-08-10']);
+        Outreach::factory()->count(3)->create(['outreach_date' => '2026-10-05']);
 
         $this->actingAs($petugas)->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard')
                 ->where('role', 'PETUGAS')
+                ->where('period', ['tahun' => 2026, 'bulan' => 10, 'years' => [2026]])
                 ->has('statuses', 4)
                 ->where('statuses', fn ($statuses) => collect($statuses)->sum('total') === 2)
+                ->has('focus', 3)
                 ->where('focus.0.nama', 'Revisi Saya')
-                ->where('focus.1.nama', 'Draft Saya')
+                ->where('charts.total', 2)
                 ->where('admin', null));
     }
 
-    public function test_kepala_sees_the_queue_and_completed_without_drafts()
+    public function test_kepala_sees_every_status_but_drafts_and_the_queue()
     {
-        Outreach::factory()->count(2)->create();
-        Outreach::factory()->status(OutreachStatus::MenungguPengesahan)->create();
-        Outreach::factory()->status(OutreachStatus::Selesai)->count(2)->create();
+        $this->travelTo('2026-10-30 03:00:00');
+        Outreach::factory()->count(2)->create(['outreach_date' => '2026-10-01']);
+        Outreach::factory()->status(OutreachStatus::MenungguPengesahan)->create(['outreach_date' => '2026-10-01']);
+        Outreach::factory()->status(OutreachStatus::PerluPerbaikan)->create(['outreach_date' => '2026-10-01']);
+        Outreach::factory()->status(OutreachStatus::Selesai)->count(2)->create(['outreach_date' => '2026-10-01']);
+        Outreach::factory()->status(OutreachStatus::Selesai)->create(['outreach_date' => '2026-09-01']);
 
         $this->actingAs(User::factory()->kepala()->create())->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('statuses', fn ($statuses) => collect($statuses)->pluck('status')->all() === ['MENUNGGU_PENGESAHAN', 'SELESAI'])
+                ->where('statuses', fn ($statuses) => collect($statuses)->pluck('status')->all() === ['MENUNGGU_PENGESAHAN', 'PERLU_PERBAIKAN', 'SELESAI'])
                 ->where('statuses', fn ($statuses) => ($this->total('SELESAI'))($statuses) === 2)
+                // Drafts are left out of the charts too (D-039).
+                ->where('charts.total', 4)
                 ->has('focus', 1)
                 ->where('focus.0.status', 'MENUNGGU_PENGESAHAN'));
     }
 
-    public function test_admin_sees_every_status_requests_and_archive()
+    public function test_admin_sees_every_status_requests_and_archive_without_a_queue()
     {
-        Outreach::factory()->count(2)->create();
-        $completed = Outreach::factory()->status(OutreachStatus::Selesai)->create();
+        $this->travelTo('2026-10-30 03:00:00');
+        Outreach::factory()->count(2)->create(['outreach_date' => '2026-10-01']);
+        Outreach::factory()->status(OutreachStatus::MenungguPengesahan)->create(['outreach_date' => '2026-10-01']);
+        $completed = Outreach::factory()->status(OutreachStatus::Selesai)->create(['outreach_date' => '2026-10-01']);
         $request = new SpecialUnlockRequest;
         $request->forceFill([
             'outreach_id' => $completed->id, 'requester_id' => $completed->petugas_id, 'requester_role_snapshot' => 'PETUGAS',
@@ -82,23 +94,29 @@ class DashboardTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('statuses', fn ($statuses) => ($this->total('DRAFT'))($statuses) === 2)
+                ->has('focus', 0)
+                ->where('filterOptions.statuses', [])
                 ->where('admin.special_unlock_open', 1)
                 // A factory SELESAI row has no approved version, so nothing to archive.
                 ->where('admin.archive_pending', 0));
     }
 
-    public function test_admin_charts_count_by_outreach_date_type_and_source()
+    public function test_the_period_filter_drives_the_cards_and_charts()
     {
+        $this->travelTo('2026-10-30 03:00:00');
         $rutilahu = OutreachType::factory()->create(['name' => 'Rutilahu']);
         $beasiswa = OutreachType::factory()->create(['name' => 'Beasiswa']);
         $baznas = OutreachSource::factory()->create(['name' => 'Baznas']);
         Outreach::factory()->count(2)->for($rutilahu, 'type')->for($baznas, 'source')->create(['outreach_date' => '2026-09-03']);
         Outreach::factory()->for($beasiswa, 'type')->for($baznas, 'source')->create(['outreach_date' => '2026-09-30']);
         Outreach::factory()->for($beasiswa, 'type')->for($baznas, 'source')->create(['outreach_date' => '2026-08-15']);
+        Outreach::factory()->for($beasiswa, 'type')->for($baznas, 'source')->create(['outreach_date' => '2024-05-15']);
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->get(route('dashboard', ['bulan' => '2026-09']))
+        $this->actingAs($admin)->get(route('dashboard', ['tahun' => '2026', 'bulan' => '9']))
             ->assertInertia(fn (Assert $page) => $page
+                ->where('period', ['tahun' => 2026, 'bulan' => 9, 'years' => [2026, 2025, 2024]])
+                ->where('statuses', fn ($statuses) => ($this->total('DRAFT'))($statuses) === 3)
                 ->where('charts.month', '2026-09')
                 ->where('charts.total', 3)
                 ->has('charts.per_day', 30)
@@ -111,10 +129,25 @@ class DashboardTest extends TestCase
                 ->where('charts.trend.11', fn ($month) => $month['month'] === '2026-09' && $month['created'] === 3)
                 ->where('charts.trend.10.created', 1));
 
-        // A malformed month falls back to the current one; other roles get no charts.
-        $this->actingAs($admin)->get(route('dashboard', ['bulan' => '2026-13']))
-            ->assertInertia(fn (Assert $page) => $page->where('charts.month', now('Asia/Jakarta')->format('Y-m')));
-        $this->actingAs(User::factory()->create())->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->where('charts', null));
+        // A malformed month or a future year falls back to the current one.
+        foreach ([['bulan' => '13'], ['tahun' => '2099', 'bulan' => '9'], ['tahun' => 'x']] as $query) {
+            $this->actingAs($admin)->get(route('dashboard', $query))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('charts.month', isset($query['bulan']) && $query['bulan'] === '9' ? '2026-09' : '2026-10')
+                    ->where('period.years', [2026, 2025, 2024]));
+        }
+    }
+
+    public function test_a_petugas_counts_and_charts_only_their_own_outreach()
+    {
+        $this->travelTo('2026-10-30 03:00:00');
+        $petugas = User::factory()->create();
+        Outreach::factory()->for($petugas, 'petugas')->create(['outreach_date' => '2026-10-02']);
+        Outreach::factory()->count(4)->create(['outreach_date' => '2026-10-02']);
+
+        $this->actingAs($petugas)->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('charts.total', 1)
+                ->where('charts.trend.11.created', 1));
     }
 }

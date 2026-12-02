@@ -1479,6 +1479,35 @@ rujuk keputusan pengganti.
                            dipertimbangkan nanti
                            sebagai tahap
                            terpisah.
+
+  D-077       LOCKED       Dashboard per role     Perubahan PR #7 Batas visibilitas D-039 `roles-permissions.md`; `design.md`;
+                           diperluas dari D-039   oleh tim        tetap; hanya tampilan   `PRD.md` 4.9; `testing.md` 21; kode
+                           dan D-068: satu filter pemilik proyek, dashboard yang berubah. `web/`
+                           Tahun/Bulan (default   22 November     Tanpa perubahan schema
+                           bulan berjalan, tahun  2026;           atau dependensi.
+                           tidak boleh di masa    peninjauan dan  web/.env.example yang
+                           depan) mengatur kartu  pencatatan      ikut terhapus di PR #7
+                           status dan grafik;     disetujui       dipulihkan.
+                           grafik D-068 tampil    pemilik proyek,
+                           untuk semua role dan   2 Desember
+                           hanya menghitung       2026.
+                           Outreach yang boleh
+                           dilihat role itu;
+                           KEPALA melihat jumlah
+                           semua status kecuali
+                           Draft (termasuk Perlu
+                           Perbaikan, sebatas
+                           jumlah); ADMIN tidak
+                           lagi punya antrean di
+                           dashboard; antrean
+                           Petugas dan Kepala
+                           tidak dibatasi bulan.
+                           Kartu status membuka
+                           daftar Outreach dengan
+                           filter bulan yang sama
+                           (periode=YYYY-MM),
+                           tampil sebagai chip
+                           yang dapat dihapus.
   -----------------------------------------------------------------------------------------------------------------------------------
 
 ## Template Entri Baru
