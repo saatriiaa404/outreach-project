@@ -6,6 +6,8 @@ UI mobile-first untuk Petugas, mudah direview Kepala, dan terkontrol untuk Admin
 
 Prototype ini menggunakan data dummy dan ditujukan untuk demonstrasi lokal. Desain UI tidak mengubah Workflow v2.1 atau Database v1.1 (22 tabel).
 
+Identitas visual (3 Desember 2026): warna utama biru navy dengan aksen emas pada sidebar dan grafik; halaman login dan sidebar memakai lambang Kota Surabaya dari kop PDF beserta nama Kelurahan Manukan Kulon; teks login berbahasa Indonesia. Perubahan ini hanya tampilan.
+
 Pustaka UI: Tailwind CSS + shadcn-vue melalui starter kit resmi Laravel untuk Vue (D-018). Revisi 27 Oktober 2026 menyelaraskan dokumen ini dengan D-015, D-016, D-018 sampai D-020, D-025, D-027, D-032 sampai D-034, D-036, dan D-038 sampai D-041 pada `docs/project-management/decisions.md`.
 
 ## Layar Minimum
