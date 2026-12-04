@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { stepStatusLabel } from '@/lib/outreach';
 import { Form, Head } from '@inertiajs/vue3';
+import type { Page } from '@inertiajs/core';
 import { computed, reactive, ref, watch } from 'vue';
 import OutreachController from '@/actions/App/Http/Controllers/OutreachController';
 import Heading from '@/components/Heading.vue';
@@ -125,6 +126,13 @@ const saveStatus = computed(() => {
         : labels[state];
 });
 
+// A submit keeps the page state only when the server sends this same step
+// back (saved in place, or fields still missing). "Simpan & Lanjutkan" opens
+// another step of this same page component: it must mount afresh with that
+// step's saved values, or the previous step's values and autosave carry over
+// and the next step shows, and could save, its fields empty.
+const keepsStep = (page: Page) => page.props.step === props.step;
+
 const goNext = ref(false);
 const stepIndex = computed(() =>
     props.steps.findIndex((step) => step.key === props.step),
@@ -220,7 +228,7 @@ const rupiah = (amount: number) =>
 
             <Form
                 v-bind="OutreachController.update.form(outreach.id)"
-                :options="{ preserveScroll: true }"
+                :options="{ preserveScroll: true, preserveState: keepsStep }"
                 class="space-y-6"
                 v-slot="{ errors, processing }"
             >
