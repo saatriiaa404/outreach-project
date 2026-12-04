@@ -70,7 +70,7 @@ class OutreachPdfTest extends TestCase
         $this->assertStringContainsString('Surabaya, 28 Oktober 2026', $html);
         $this->assertStringContainsString('NIP. 000000000000000001', $html);
         $this->assertSame(4, substr_count($html, 'class="attachment"'));
-        $this->assertSame(5, substr_count($html, 'src="data:image/'), 'The logo and the attachments are embedded, never linked.');
+        $this->assertSame(6, substr_count($html, 'src="data:image/'), 'The letterhead, the Petugas signature and the attachments are embedded, never linked.');
         $this->assertLessThan(strpos($html, 'Lampiran: Kartu Keluarga'), strpos($html, 'Lampiran: KTP'), 'Attachments follow the category order.');
     }
 
@@ -89,18 +89,18 @@ class OutreachPdfTest extends TestCase
 
         $this->assertSame(5, substr_count($html, 'class="attachment"'));
         $this->assertStringContainsString('Lampiran berupa berkas PDF dengan nama <strong>surat-keterangan.pdf</strong>', $html);
-        $this->assertSame(5, substr_count($html, 'src="data:image/'), 'The PDF is referenced, not embedded.');
+        $this->assertSame(6, substr_count($html, 'src="data:image/'), 'The PDF is referenced, not embedded.');
         $this->assertStringStartsWith('%PDF-', $pdf->render($version, 'outreach'));
     }
 
-    public function test_template_v5_prints_carlito_a4_forms_and_older_versions_keep_their_layout()
+    public function test_template_v6_prints_carlito_a4_forms_and_older_versions_keep_their_layout()
     {
         $version = $this->finalized();
         $pdf = app(OutreachPdf::class);
 
-        // Package v5 sets all three documents in Carlito (D-075).
-        $this->assertSame(5, $version->documentTemplate->version_number);
-        $this->assertEquals(['outreach' => 5, 'mustahik' => 5, 'kifayah' => 5], $version->documentTemplate->metadata);
+        // Package v6 keeps the Carlito forms of v5 (D-075) and adds the Petugas column to the Outreach form (D-078).
+        $this->assertSame(6, $version->documentTemplate->version_number);
+        $this->assertEquals(['outreach' => 6, 'mustahik' => 5, 'kifayah' => 5], $version->documentTemplate->metadata);
         $outreach = $pdf->html($version, 'outreach');
         $this->assertStringContainsString('font-family: "Carlito"', $outreach);
         $this->assertStringContainsString('/Carlito-Bold.ttf', $outreach);
@@ -119,6 +119,12 @@ class OutreachPdfTest extends TestCase
 
         // Versions finalized earlier render with the template they recorded.
         $template = fn (int $number) => DocumentTemplateVersion::query()->where('template_key', $version->documentTemplate->template_key)->where('version_number', $number)->sole();
+        $this->assertFalse($template(5)->is_active);
+        $version->forceFill(['document_template_version_id' => $template(5)->id])->saveQuietly();
+        $v5 = $version->refresh();
+        $this->assertStringContainsString('<div class="approval">', $pdf->html($v5, 'outreach'));
+        $this->assertStringNotContainsString('Petugas Outreach', $pdf->html($v5, 'outreach'));
+
         $this->assertFalse($template(4)->is_active);
         $version->forceFill(['document_template_version_id' => $template(4)->id])->saveQuietly();
         $v4 = $version->refresh();
@@ -142,6 +148,34 @@ class OutreachPdfTest extends TestCase
         $this->assertStringNotContainsString('class="lh-logo"', $pdf->html($v1, 'outreach'));
         $this->assertStringNotContainsString('class="logo"', $pdf->html($v1, 'kifayah'));
         $this->assertStringNotContainsString('☑', $pdf->html($v1, 'kifayah'));
+    }
+
+    public function test_the_petugas_column_signs_with_the_mustahik_signature()
+    {
+        $version = $this->finalized();
+
+        $html = app(OutreachPdf::class)->html($version, 'outreach', [
+            'date' => '28 Oktober 2026', 'name' => 'KEPALA SINTETIS', 'nip' => '1', 'signature' => null,
+        ]);
+
+        // Lurah on the left, Petugas Outreach on the right, the date above the Petugas (D-078).
+        $this->assertMatchesRegularExpression('#<td></td>\s*<td><p>Surabaya, 28 Oktober 2026</p></td>#', $html);
+        $this->assertLessThan(strpos($html, 'Petugas Outreach'), strpos($html, 'Lurah Manukan Kulon'));
+        $petugas = substr($html, strpos($html, 'Petugas Outreach'));
+        $this->assertStringContainsString('<img src="data:image/png;base64,', substr($petugas, 0, strpos($petugas, '</td>')));
+        $this->assertStringContainsString('<p class="name">'.e($version->outreach->petugas->name).'</p>', $petugas);
+    }
+
+    public function test_bangga_surabaya_prints_the_petugas_name_without_a_signature()
+    {
+        $version = $this->finalized('BANGGA_SURABAYA');
+
+        $html = app(OutreachPdf::class)->html($version, 'outreach');
+
+        $petugas = substr($html, strpos($html, 'Petugas Outreach'));
+        $column = substr($petugas, 0, strpos($petugas, '</td>'));
+        $this->assertStringNotContainsString('<img', $column, 'Bangga Surabaya has no Petugas signature (Workflow v2.1 section 16.3).');
+        $this->assertStringContainsString('<p class="name">'.e($version->outreach->petugas->name).'</p>', $column);
     }
 
     public function test_bantuan_is_added_to_the_type_only_once()

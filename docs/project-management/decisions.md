@@ -1508,6 +1508,26 @@ rujuk keputusan pengganti.
                            (periode=YYYY-MM),
                            tampil sebagai chip
                            yang dapat dihapus.
+
+  D-078       LOCKED       PDF Outreach template  Formulir        Tanpa perubahan schema  `outreach.md` 8.4; `workflow.md` 16.1;
+                           versi 6 mengikuti      Outreach baru   atau workflow; tidak    `testing.md`; kode `web/`
+                           formulir Outreach baru dari Kelurahan; ada langkah tanda
+                           dari Kelurahan: blok   pilihan pemilik tangan baru. Paket
+                           pengesahan dua kolom,  proyek (opsi    template v6 aktif
+                           Lurah Manukan Kulon di 2), 4 Desember  (Outreach 6, Mustahik
+                           kiri dan Petugas       2026.           dan Kifayah tetap 5);
+                           Outreach di kanan;                     versi yang sudah
+                           Surabaya, <tanggal                     difinalisasi tetap
+                           pengesahan> di atas                    memakai template yang
+                           kolom Petugas. Kolom                   dicatatnya.
+                           Petugas memakai tanda
+                           tangan Petugas pada
+                           formulir Mustahik dan
+                           nama yang tercatat
+                           pada tanda tangan itu;
+                           Bangga Surabaya hanya
+                           mencetak nama Petugas
+                           tanpa tanda tangan.
   -----------------------------------------------------------------------------------------------------------------------------------
 
 ## Template Entri Baru
