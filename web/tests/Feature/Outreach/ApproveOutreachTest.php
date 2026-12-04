@@ -111,7 +111,7 @@ class ApproveOutreachTest extends TestCase
         $this->assertStringContainsString('Surabaya, 29 Oktober 2026', $html, 'The approval date, not the render date.');
         $this->assertStringContainsString('KEPALA SINTETIS, S.SOS.', $html, 'The name prints in capitals (D-065).');
         $this->assertStringContainsString('NIP. 000000000000000001', $html);
-        $this->assertSame(6, substr_count($html, 'src="data:image/'), 'The logo, four attachments and the Kepala signature.');
+        $this->assertSame(7, substr_count($html, 'src="data:image/'), 'The logo, four attachments, the Kepala and the Petugas signatures (D-078).');
     }
 
     public function test_the_block_prints_the_rank_held_at_approval_and_the_active_stamp()

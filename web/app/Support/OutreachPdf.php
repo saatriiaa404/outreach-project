@@ -30,7 +30,7 @@ class OutreachPdf
      * available so historical documents keep their layout.
      */
     private const VIEWS = [
-        'outreach' => [1 => 'pdf.v1.outreach', 2 => 'pdf.v2.outreach', 3 => 'pdf.v3.outreach', 5 => 'pdf.v5.outreach'],
+        'outreach' => [1 => 'pdf.v1.outreach', 2 => 'pdf.v2.outreach', 3 => 'pdf.v3.outreach', 5 => 'pdf.v5.outreach', 6 => 'pdf.v6.outreach'],
         'mustahik' => [1 => 'pdf.v1.mustahik', 2 => 'pdf.v2.mustahik', 3 => 'pdf.v3.mustahik', 4 => 'pdf.v4.mustahik', 5 => 'pdf.v5.mustahik'],
         'kifayah' => [1 => 'pdf.v1.kifayah', 2 => 'pdf.v2.kifayah', 3 => 'pdf.v3.kifayah', 4 => 'pdf.v4.kifayah', 5 => 'pdf.v5.kifayah'],
     ];
@@ -173,6 +173,7 @@ class OutreachPdf
             'outreach' => [
                 'document' => OutreachDocument::fromSnapshot($snapshot, $attachments()),
                 'approval' => $approval,
+                'petugas' => $this->petugas($snapshot, $signatures['mustahik']),
             ],
             'mustahik' => $this->mustahik($snapshot, $signatures['mustahik']),
             default => $this->kifayah($snapshot, $signatures['kifayah']),
@@ -214,6 +215,25 @@ class OutreachPdf
                 'is_image' => $attachment->file->isImage(),
                 'url' => $attachment->file->isImage() ? PdfRenderer::dataUri($attachment->file) : '',
             ])->values()->all();
+    }
+
+    /**
+     * The Petugas Outreach column of template v6 (D-078). The Petugas signs
+     * with the signature given on the Mustahik form, so the name is the one
+     * that signature recorded; Bangga Surabaya has no Petugas signature
+     * (Workflow v2.1 section 16.3) and prints the Outreach Petugas's name only.
+     *
+     * @param  array<string, mixed>  $snapshot
+     * @return array{name: string, signature: string|null}
+     */
+    private function petugas(array $snapshot, ?int $signatureId): array
+    {
+        $signature = $signatureId ? Signature::query()->with('file')->find($signatureId) : null;
+
+        return [
+            'name' => $signature->signer_name_snapshot ?? $snapshot['meta']['petugas']['name'],
+            'signature' => $signature ? PdfRenderer::dataUri($signature->file) : null,
+        ];
     }
 
     /**

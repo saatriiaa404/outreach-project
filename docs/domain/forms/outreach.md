@@ -248,6 +248,20 @@ Mengikuti keputusan yang telah dibahas sebelumnya:
   NIP. <nip Kepala>
   ```
 
+  Sejak template versi 6 (D-078) blok pengesahan mengikuti formulir Outreach baru dari Kelurahan: dua kolom, baris-baris Lurah di atas berada di kolom kiri dan kolom **Petugas Outreach** di kanan. `Surabaya, <tanggal>` berpindah ke atas kolom Petugas.
+
+  ```text
+                                   Surabaya, <tanggal>
+  Mengetahui,
+  Lurah Manukan Kulon              Petugas Outreach
+  <ruang tanda tangan Kepala>      <tanda tangan Petugas>
+  <NAMA KEPALA>                    <Nama Petugas>
+  <pangkat Kepala>
+  NIP. <nip Kepala>
+  ```
+
+  Kolom Petugas memakai tanda tangan Petugas pada formulir Mustahik versi yang sama beserta nama yang tercatat pada tanda tangan itu; tidak ada langkah tanda tangan baru. Bangga Surabaya tidak memiliki tanda tangan Petugas (Workflow v2.1 bagian 16.3), sehingga hanya nama Petugas pembuat Outreach yang dicetak. Versi yang difinalisasi sebelum template versi 6 tetap memakai blok satu kolom.
+
   Stempel aktif, bila ada, dicetak menimpa sisi kiri tanda tangan (D-065). Kop PDF Outreach memuat logo Pemkot Surabaya di sebelah kiri teks kop; PDF Mustahik dan Kifayah memuat logo Baznas Kota Surabaya di tengah atas (D-064, template PDF versi 2).
 
   Nama dicetak sesuai data akun Kepala, termasuk gelar (contoh tata letak memakai huruf kapital). Letak tanda tangan di antara jabatan dan nama mengikuti kelaziman blok pengesahan dan perlu dicek pada hasil render. `<tanggal>` adalah tanggal Kepala mengesahkan (`outreach_approvals.decided_at`), bukan Tanggal Outreach dan bukan tanggal PDF diunduh; regenerasi PDF historis memakai tanggal pengesahan yang tersimpan (keputusan pemilik proyek, 27 Oktober 2026). Tanggal pada kalimat pembuka tetap mengikuti Tanggal Outreach (bagian 8.1). Nama dan NIP pejabat nyata tidak dicantumkan pada dokumen, kode, atau data prototype; data demo memakai nilai sintetis.
@@ -315,6 +329,7 @@ Sebelum output PDF dinyatakan memenuhi spesifikasi, periksa bahwa:
 14. Bantuan yang pernah diterima menampilkan uraian bila jawabannya Ya, atau `Tidak ada` bila Tidak.
 15. Lampiran gambar tercetak pada halaman lampiran; lampiran berformat PDF tampil sebagai halaman rujukan berisi nama berkas (D-034).
 16. Blok pengesahan rata tengah memuat `Surabaya, <tanggal pengesahan>`, `Mengetahui,`, `Lurah Manukan Kulon`, tanda tangan, nama Kepala yang mengesahkan, dan `NIP. <nip>` (D-041, bagian 8.4).
+17. Sejak template versi 6, kolom Petugas Outreach di sebelah kanan blok pengesahan memuat tanda tangan Petugas dari formulir Mustahik (Baznas/CSR) dan nama Petugas; Bangga Surabaya hanya nama (D-078, bagian 8.4).
 
 ---
 

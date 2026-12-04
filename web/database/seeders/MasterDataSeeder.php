@@ -31,7 +31,7 @@ class MasterDataSeeder extends Seeder
      * Documents in each template package (Workflow v2.1: three PDFs for
      * Baznas/CSR, only the Outreach PDF for Bangga Surabaya).
      */
-    public const CURRENT_TEMPLATE = 5;
+    public const CURRENT_TEMPLATE = 6;
 
     /**
      * Template version of each document per package version; a document
@@ -44,6 +44,7 @@ class MasterDataSeeder extends Seeder
         3 => ['outreach' => 3, 'mustahik' => 3, 'kifayah' => 3],
         4 => ['outreach' => 3, 'mustahik' => 4, 'kifayah' => 4],
         5 => ['outreach' => 5, 'mustahik' => 5, 'kifayah' => 5],
+        6 => ['outreach' => 6, 'mustahik' => 5, 'kifayah' => 5],
     ];
 
     public const TEMPLATE_PACKAGES = [
@@ -65,7 +66,8 @@ class MasterDataSeeder extends Seeder
         // rank, the stamp and the ticked Kifayah boxes (D-064, D-065); version 3
         // the letterhead image and the geometry of the source forms (D-070);
         // version 4 A4 Mustahik, larger logos and the Kifayah check columns (D-074);
-        // version 5 the Carlito font of the source forms (D-075).
+        // version 5 the Carlito font of the source forms (D-075); version 6 the
+        // Petugas Outreach signing column of the new Outreach form (D-078).
         // Versions already finalized keep rendering with the one they recorded.
         foreach (self::TEMPLATE_PACKAGES as $key => $documents) {
             foreach (array_keys(self::TEMPLATE_VERSIONS) as $number) {

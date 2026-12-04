@@ -931,6 +931,10 @@ Bangga Surabaya
 Kepala Kelurahan → Approval Outreach
 ```
 
+Sejak template PDF versi 6 (D-078), PDF Outreach juga mencetak kolom Petugas
+Outreach. Kolom itu memakai ulang signature Petugas pada Mustahik; tidak ada
+signature tambahan. Untuk Bangga Surabaya kolom itu hanya berisi nama Petugas.
+
 ## 16.2 Petugas / Warga Signature
 
 Petugas dan Warga menggunakan signature pad langsung pada perangkat.
